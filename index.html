@@ -247,10 +247,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
             <label>Event type <span class="req">*</span>
               <select id="eventType" required>
                 <option value="">Choose one</option>
-                <option>Birthday Party / Personal Celebration</option>
-                <option>School / Educational Event</option>
-                <option>Business / Corporate Event</option>
-                <option>Community / Organization Event</option>
+                <option value="Birthday Party / Personal Celebration">Birthday Party / Personal Celebration (4 hr minimum)</option>
+                <option value="School / Educational Event">School / Educational Event (no minimum hours required for all rentals, bounce house flat rate starts at $150 and Bull starts at $325)</option>
+                <option value="Business / Corporate Event">Business / Corporate Event (no minimum hours required for all rentals, bounce house flat rate starts at $150 and Bull starts at $325)</option>
+                <option value="Community / Organization Event">Community / Organization Event (no minimum hours required for all rentals, bounce house flat rate starts at $150 and Bull starts at $325)</option>
               </select>
             </label>
           </fieldset>
@@ -577,7 +577,10 @@ function estimate() {
   if (hrs <= 0) hn = "The end time needs to be after the start time.";
   else {
     const short = chosen.filter(r => hrs < r.minHours);
-    if (short.length) hn = `${hrs} hours is under the minimum for ${short.map(r => r.name).join(", ")}, so the minimum is charged.`;
+    const flatEvent = /^(School|Business|Community)/.test($("eventType").value);
+    if (short.length) hn = flatEvent
+      ? `No minimum hours are required for your event. The flat rate for ${short.map(r => r.name).join(", ")} covers up to ${Math.max(...short.map(r => r.minHours))} hours.`
+      : `${hrs} hours is under the minimum for ${short.map(r => r.name).join(", ")}, so the minimum is charged.`;
   }
   $("hoursnote").textContent = hn;
   return Math.round(total * 100) / 100;
@@ -712,7 +715,7 @@ $("prevM").onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMont
 $("nextM").onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); drawCal(); };
 $("date").min = todayStr;
 $("date").addEventListener("change", refresh);
-["start","end","zone"].forEach(id => $(id).addEventListener("change", estimate));
+["start","end","zone","eventType"].forEach(id => $(id).addEventListener("change", estimate));
 $("address").addEventListener("input", () => { milesExact = null; milesSource = ""; });
 $("f").addEventListener("change", e => { if (e.target.matches("#items input, input[name=gen]")) estimate(); });
 $("findmiles").onclick = findMiles;
