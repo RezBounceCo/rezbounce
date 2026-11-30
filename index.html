@@ -104,6 +104,8 @@ textarea{min-height:76px;resize:vertical}
 .msg.ok{background:var(--okbg);color:var(--ok)}
 .msg.bad{background:var(--badbg);color:var(--red)}
 .msg:empty{display:none}
+#bullbox{display:none;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px;background:var(--card)}
+#bullbox .agree{margin-top:12px}
 .terms{font-size:15px;color:var(--soft)}
 .terms ol{margin:6px 0 0;padding-left:20px}
 .terms li{margin-bottom:4px}
@@ -267,6 +269,16 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
                 <label class="chip"><input type="radio" name="gen" value="Yes"> Yes, bring a generator</label>
               </div>
             </div>
+            <div id="bullbox">
+              <span style="font-weight:600">Mechanical bull: do you want an operator? <span class="req">*</span></span>
+              <p class="hint" style="margin:2px 0 8px">We can send a Rez Bounce Co operator to run the bull, or you can run it yourself.</p>
+              <div class="choices">
+                <label class="chip"><input type="radio" name="op" value="operator" checked> Yes, send an operator (<span data-fee="operator"></span>/hour)</label>
+                <label class="chip"><input type="radio" name="op" value="none"> No operator, we'll run it ourselves</label>
+              </div>
+              <label class="agree" id="opAgreeBox"><input type="checkbox" id="opAgree"> <span>I agree to pay for a Rez Bounce Co operator for every hour of my event (<span data-fee="operator"></span>/hour). I agree to follow the operator's safety instructions, and I understand the operator can pause or end bull rides for safety reasons.</span></label>
+              <label class="agree" id="noopAgreeBox" style="display:none"><input type="checkbox" id="noopAgree"> <span>I choose to run the Mechanical Bull without a Rez Bounce Co operator. I agree to take full responsibility and liability for all riders, and I agree to take full responsibility for any damage done to the bull or that occurs during my rental.</span></label>
+            </div>
           </fieldset>
 
           <fieldset>
@@ -362,7 +374,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         </div>
         <h3 style="margin-top:22px">Other fees</h3>
         <table>
-          <tr><td>Mechanical bull operator</td><td><span data-fee="operator"></span>/hour</td></tr>
+          <tr><td>Mechanical bull operator (optional)</td><td><span data-fee="operator"></span>/hour</td></tr>
           <tr data-generator><td>Generator, if you have no outlet</td><td data-fee="generator"></td></tr>
           <tr><td>Travel &amp; delivery (round trip)</td><td>By distance, below</td></tr>
         </table>
@@ -559,7 +571,14 @@ function estimate() {
   const nb = chosen.filter(r => !isBull(r)).length;
   const pkg = bull ? (nb >= 2 ? D.fees.packageTwoJumpersBull : nb === 1 ? D.fees.packageJumperBull : 0) : (nb >= 2 ? D.fees.packageTwoJumpers : 0);
   if (pkg > 0) add("Package discount", -pkg);
-  if (bull && hrs > 0) add(`Bull operator (${hrs} hrs × ${money(D.fees.operator)})`, hrs * D.fees.operator);
+  const noOp = bull && document.querySelector("input[name=op]:checked").value === "none";
+  $("bullbox").style.display = bull ? "block" : "none";
+  $("opAgreeBox").style.display = noOp ? "none" : "";
+  $("noopAgreeBox").style.display = noOp ? "" : "none";
+  if (bull && hrs > 0) {
+    if (noOp) add("Bull operator: none (you run the bull)", null, true);
+    else add(`Bull operator (${hrs} hrs × ${money(D.fees.operator)})`, hrs * D.fees.operator);
+  }
   if (chosen.length) {
     const z = $("zone").value;
     if (z === "" ) lines.push({label:"Travel: choose a distance", amt:null, muted:true});
@@ -651,6 +670,9 @@ async function send(ev) {
   if (hours() <= 0) { fm.textContent = "The end time needs to be after the start time."; return; }
   if (!/^\S+@\S+\.\S+$/.test($("email").value.trim())) { fm.textContent = "Please check your email address."; return; }
   if (!$("terms").checked) { fm.textContent = "Please read and agree to the rental terms."; return; }
+  const hasBull = items.some(n => /bull/i.test(n));
+  const noOperator = hasBull && document.querySelector("input[name=op]:checked").value === "none";
+  if (hasBull && !(noOperator ? $("noopAgree") : $("opAgree")).checked) { fm.textContent = noOperator ? "Please check the box to agree to take responsibility for the bull and its riders." : "Please check the box to agree to the operator fee."; return; }
   if (!live) {
     fm.innerHTML = `Online requests aren't switched on yet. Please send your request with our <a href="${BACKUP_FORM}" target="_blank" rel="noopener">booking form</a> for now. Your estimate above is ${money(estimate())}.`;
     return;
@@ -663,7 +685,7 @@ async function send(ev) {
     address: $("address").value.trim(), miles, milesSource: z === "unsure" ? "customer not sure" : (milesSource && milesExact != null && zoneForMiles(milesExact) === +z ? milesSource : "customer picked " + D.travel[+z].label),
     name: $("name").value.trim(), phone: $("phone").value.trim(), email: $("email").value.trim(),
     contactVia: document.querySelector("input[name=via]:checked").value, social: $("social").value.trim(),
-    notes: $("notes").value.trim(), terms: true, estimate: estimate()
+    notes: [hasBull ? (noOperator ? "[BULL: CUSTOMER-OPERATED. Agreed to full responsibility and liability for all riders and any damage to the bull]" : "[BULL: OPERATOR. Agreed to pay the operator fee]") : "", $("notes").value.trim()].filter(String).join(" "), terms: true, estimate: estimate()
   };
   const b = $("send"); b.disabled = true; b.textContent = "Sending…";
   try {
@@ -717,7 +739,7 @@ $("date").min = todayStr;
 $("date").addEventListener("change", refresh);
 ["start","end","zone","eventType"].forEach(id => $(id).addEventListener("change", estimate));
 $("address").addEventListener("input", () => { milesExact = null; milesSource = ""; });
-$("f").addEventListener("change", e => { if (e.target.matches("#items input, input[name=gen]")) estimate(); });
+$("f").addEventListener("change", e => { if (e.target.matches("#items input, input[name=gen], input[name=op]")) estimate(); });
 $("findmiles").onclick = findMiles;
 $("f").addEventListener("submit", send);
 
