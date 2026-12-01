@@ -324,10 +324,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
               <ol>
                 <li><b>Booking approval:</b> sending this form does not guarantee a reservation. All bookings depend on availability and approval.</li>
                 <li><b>Pricing &amp; fees:</b> final quotes include rental, setup, delivery<span data-generator>, generator</span> and other service fees.</li>
-                <li><b>Payment:</b> a deposit may be required to hold your date. Full payment is due before setup.</li>
-                <li><b>Weather:</b> rentals may be canceled or rescheduled for rain, high winds or other unsafe weather.</li>
+                <li><b>Payment:</b> a non-refundable deposit holds your date: $50 per bounce house or jumper and $100 for the mechanical bull. Full payment is due the day before your event. If full payment is not received by then, your booking may be canceled and the cancellation terms below apply.</li>
+                <li><b>Weather:</b> Rez Bounce Co may cancel or reschedule for rain, high winds or other unsafe weather. If we cancel for weather, you can choose a free reschedule or a full refund of everything you paid.</li>
                 <li><b>Equipment &amp; safety:</b> follow all safety rules and rental instructions. The mechanical bull needs extra safety steps and rider waivers.</li>
-                <li><b>Cancellations:</b> cancellation and deposit policies are shared before your booking is confirmed.</li>
+                <li><b>Cancellations:</b> cancel at least 7 days before your event and you get back everything you paid except the deposit. Cancel within 7 days and amounts paid are non-refundable.</li>
               </ol>
             </div>
             <label class="agree"><input type="checkbox" id="terms" required> I have read and understand the rental terms above and agree to follow Rez Bounce Co's rental policies.</label>
@@ -343,7 +343,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <p class="sub" id="qsub">Pick a rental to see your price.</p>
         <ul class="qlines" id="qlines"></ul>
         <div class="qtotal"><span>Estimated total</span><b id="qtotal">$0</b></div>
-        <p class="fine">Estimate only. Your final quote comes after we review your request. A deposit may be required; full payment is due before setup.</p>
+        <p class="fine">Estimate only. Your final quote comes after we review your request. A non-refundable deposit ($50 per jumper, $100 for the bull) holds your date; full payment is due the day before your event.</p>
       </aside>
     </div>
   </div>
@@ -391,10 +391,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <ol class="tlist">
           <li><b>Booking approval</b>Sending a request does not guarantee a reservation. All bookings depend on availability and approval.</li>
           <li><b>Pricing &amp; fees</b>Final quotes include rental, setup, delivery<span data-generator>, generator</span> and other service fees.</li>
-          <li><b>Payment</b>A deposit may be required to hold your reservation. Full payment is due before setup.</li>
-          <li><b>Weather</b>Rentals may be canceled or rescheduled for rain, high winds or other unsafe weather.</li>
+          <li><b>Payment</b>A non-refundable deposit holds your date: $50 per bounce house or jumper and $100 for the mechanical bull. Full payment is due the day before your event. If full payment is not received by then, your booking may be canceled and the cancellation terms below apply.</li>
+          <li><b>Weather</b>Rez Bounce Co may cancel or reschedule for rain, high winds or other unsafe weather. If we cancel for weather, you can choose a free reschedule or a full refund of everything you paid.</li>
           <li><b>Equipment &amp; safety</b>Follow all safety rules and rental instructions. The mechanical bull needs extra safety steps and rider waivers.</li>
-          <li><b>Cancellations</b>Cancellation and deposit policies are shared before your booking is confirmed.</li>
+          <li><b>Cancellations</b>Cancel at least 7 days before your event and you get back everything you paid except the deposit. Cancel within 7 days and amounts paid are non-refundable.</li>
         </ol>
       </div>
     </div>
@@ -685,7 +685,7 @@ async function send(ev) {
     address: $("address").value.trim(), miles, milesSource: z === "unsure" ? "customer not sure" : (milesSource && milesExact != null && zoneForMiles(milesExact) === +z ? milesSource : "customer picked " + D.travel[+z].label),
     name: $("name").value.trim(), phone: $("phone").value.trim(), email: $("email").value.trim(),
     contactVia: document.querySelector("input[name=via]:checked").value, social: $("social").value.trim(),
-    notes: [hasBull ? (noOperator ? "[BULL: CUSTOMER-OPERATED. Agreed to full responsibility and liability for all riders and any damage to the bull]" : "[BULL: OPERATOR. Agreed to pay the operator fee]") : "", $("notes").value.trim()].filter(String).join(" "), terms: true, estimate: estimate()
+    notes: ["[TERMS AGREED " + new Date().toISOString().slice(0,10) + "]", hasBull ? (noOperator ? "[BULL: CUSTOMER-OPERATED. Agreed to full responsibility and liability for all riders and any damage to the bull]" : "[BULL: OPERATOR. Agreed to pay the operator fee]") : "", $("notes").value.trim()].filter(String).join(" "), terms: true, estimate: estimate()
   };
   const b = $("send"); b.disabled = true; b.textContent = "Sending…";
   try {
