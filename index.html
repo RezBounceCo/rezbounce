@@ -125,6 +125,9 @@ textarea{min-height:76px;resize:vertical}
 .qtotal{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px}
 .qtotal b{font:400 clamp(36px,4vw,46px) Anton,Impact,sans-serif;color:var(--yel);white-space:nowrap}
 .quote .fine{color:#aaa;font-size:14px;margin:10px 0 0}
+.quote .qdep{margin-top:12px;padding-top:12px;border-top:1px solid #333;font-size:15px;color:#ddd}
+.quote .qdep p{margin:0 0 6px}
+.quote .qdep b{color:#fff}
 .done{background:var(--bg);border:2px solid var(--ok);border-radius:12px;padding:24px}
 .done h3{color:var(--ok)}
 /* fees + terms */
@@ -335,7 +338,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
               <ol>
                 <li><b>Booking approval:</b> sending this form does not guarantee a reservation. All bookings depend on availability and approval.</li>
                 <li><b>Pricing &amp; fees:</b> final quotes include rental, setup, delivery<span data-generator>, generator</span> and other service fees.</li>
-                <li><b>Payment:</b> a non-refundable deposit holds your date: $50 per bounce house or jumper and $100 for the mechanical bull. Full payment is due the day before your event. If full payment is not received by then, your booking may be canceled and the cancellation terms below apply.</li>
+                <li><b>Payment:</b> a non-refundable deposit holds your date: $50 for bounce houses, or $100 if your booking includes the mechanical bull. Full payment is due the day before your event. If full payment is not received by then, your booking may be canceled and the cancellation terms below apply. Need to pay in installments? Just let us know and we can split your balance into smaller payments, as long as it is all paid by the day before your event.</li>
                 <li><b>Weather:</b> Rez Bounce Co may cancel or reschedule for rain, high winds or other unsafe weather. If we cancel for weather, you can choose a free reschedule or a full refund of everything you paid.</li>
                 <li><b>Equipment &amp; safety:</b> follow all safety rules and rental instructions. The mechanical bull needs extra safety steps and rider waivers.</li>
                 <li><b>Cancellations:</b> cancel at least 7 days before your event and you get back everything you paid except the deposit. Cancel within 7 days and amounts paid are non-refundable.</li>
@@ -354,7 +357,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <p class="sub" id="qsub">Pick a rental to see your price.</p>
         <ul class="qlines" id="qlines"></ul>
         <div class="qtotal"><span>Estimated total</span><b id="qtotal">$0</b></div>
-        <p class="fine">Estimate only. Your final quote comes after we review your request. A non-refundable deposit ($50 per jumper, $100 for the bull) holds your date; full payment is due the day before your event.</p>
+        <div id="qdeposit" class="qdep" style="display:none"><p><b>Deposit to hold your date: <span id="qdepamt"></span></b></p><p>Need to pay in installments? Just let us know. We can split your balance into smaller payments, as long as everything is paid the day before your event.</p></div>
+        <p class="fine">Estimate only. Your final quote comes after we review your request. A non-refundable deposit ($50 for bounce houses, $100 if your booking includes the bull) holds your date; full payment is due the day before your event.</p>
       </aside>
     </div>
   </div>
@@ -402,7 +406,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <ol class="tlist">
           <li><b>Booking approval</b>Sending a request does not guarantee a reservation. All bookings depend on availability and approval.</li>
           <li><b>Pricing &amp; fees</b>Final quotes include rental, setup, delivery<span data-generator>, generator</span> and other service fees.</li>
-          <li><b>Payment</b>A non-refundable deposit holds your date: $50 per bounce house or jumper and $100 for the mechanical bull. Full payment is due the day before your event. If full payment is not received by then, your booking may be canceled and the cancellation terms below apply.</li>
+          <li><b>Payment</b>A non-refundable deposit holds your date: $50 for bounce houses, or $100 if your booking includes the mechanical bull. Full payment is due the day before your event. If full payment is not received by then, your booking may be canceled and the cancellation terms below apply. Need to pay in installments? Just let us know and we can split your balance into smaller payments, as long as it is all paid by the day before your event.</li>
           <li><b>Weather</b>Rez Bounce Co may cancel or reschedule for rain, high winds or other unsafe weather. If we cancel for weather, you can choose a free reschedule or a full refund of everything you paid.</li>
           <li><b>Equipment &amp; safety</b>Follow all safety rules and rental instructions. The mechanical bull needs extra safety steps and rider waivers.</li>
           <li><b>Cancellations</b>Cancel at least 7 days before your event and you get back everything you paid except the deposit. Cancel within 7 days and amounts paid are non-refundable.</li>
@@ -448,6 +452,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyy82zu5KzrgP8WWY7VzVOG
 const BACKUP_FORM = "https://docs.google.com/forms/d/e/1FAIpQLSeKIq2zjS9GlfX8J7WIW54w37LfnM9_XHvW8Zv_4jv2V0mZkg/viewform";
 // Generator on/off. false = hidden from the form, fees list and estimate. Change to true to turn it back on.
 const SHOW_GENERATOR = false;
+// Deposit to hold a date: $100 if the booking includes the mechanical bull, otherwise $50 (flat, any number of bounce houses).
+const DEPOSIT_JUMPERS = 50, DEPOSIT_BULL = 100;
 const DEFAULTS = {
   rentals: [
     {name:"Pink Castle Jumper", type:"Bounce house", minHours:4, price:150, extraHour:25, units:1, allDay:null},
@@ -591,6 +597,8 @@ function estimate() {
 
   $("qlines").innerHTML = lines.map(l => `<li class="${l.muted ? "muted" : ""}"><span>${esc(l.label)}</span><span>${l.amt == null ? "" : l.amt < 0 ? "-" + money(-l.amt) : money(l.amt)}</span></li>`).join("");
   $("qtotal").textContent = money(total);
+  $("qdeposit").style.display = chosen.length ? "" : "none";
+  $("qdepamt").textContent = money(bull ? DEPOSIT_BULL : DEPOSIT_JUMPERS);
   const d = $("date").value;
   $("qsub").textContent = chosen.length ? (d ? prettyDate(d) : "Pick a date") + (hrs > 0 ? ` · ${t12($("start").value)} to ${t12($("end").value)} (${hrs} hrs)` : "") : "Pick a rental to see your price.";
 
