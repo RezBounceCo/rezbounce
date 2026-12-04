@@ -46,6 +46,10 @@ nav .links{display:flex;flex-wrap:wrap;gap:4px 18px}
 nav .links a{font-weight:700;text-decoration:none;padding:6px 0}
 nav .links a:hover{color:var(--yel)}
 nav .btn{min-height:44px;padding:6px 18px;font-size:16px}
+nav .navphone{margin-left:auto;font-weight:700;color:#fff;text-decoration:none;white-space:nowrap;padding:6px 0}
+nav .navphone:hover{color:var(--yel)}
+nav .navphone .short{display:none}
+footer a{color:var(--yel);font-weight:700}
 .hero{background:var(--blk);color:#fff}
 .hero .banner{border-radius:6px;overflow:hidden;margin:0 auto 26px;max-width:1100px}
 .hero .banner img{width:100%;height:auto}
@@ -168,7 +172,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .dstatus{font-size:14px;color:var(--soft);margin:10px 0 0}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.evgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.bookgrid{grid-template-columns:minmax(0,1fr)}.quote{position:static}}
 @media(max-width:760px){.twocol{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.three label:first-child{grid-column:1/-1}}
-@media(max-width:600px){nav .links{display:none}.grid{gap:12px}.card .body{padding:12px 12px 14px}.card h3{font-size:21px}.card p{font-size:15px}.card .btn{white-space:normal;text-align:center}.evgrid{gap:10px}.two,.items{grid-template-columns:minmax(0,1fr)}fieldset{padding:14px}.distrow{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav .links{display:none}nav .navphone .full{display:none}nav .navphone .short{display:inline}nav .wrap{gap:8px 12px}nav .btn{padding:6px 14px}.grid{gap:12px}.card .body{padding:12px 12px 14px}.card h3{font-size:21px}.card p{font-size:15px}.card .btn{white-space:normal;text-align:center}.evgrid{gap:10px}.two,.items{grid-template-columns:minmax(0,1fr)}fieldset{padding:14px}.distrow{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:380px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.card .ph img{transition:none}}
 </style>
@@ -182,6 +186,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <a href="#book">Get a quote</a>
       <a href="#fees">Fees &amp; terms</a>
     </div>
+    <a class="navphone" href="tel:+15059335502" aria-label="Call Rez Bounce Co"><span class="full">(505) 933-5502</span><span class="short">Call us</span></a>
     <a class="btn" href="#book">Book now</a>
   </div>
 </nav>
@@ -192,7 +197,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <div class="row">
       <div>
         <h1>Bounce houses and a mechanical bull for your next event</h1>
-        <p>Birthdays, school days, work events and community gatherings. Delivering from Jemez Pueblo.</p>
+        <p>Birthdays, school events, work events and community gatherings. Delivering from Jemez Pueblo.</p>
       </div>
       <div class="cta">
         <a class="btn" href="#book">Get a quote</a>
@@ -284,37 +289,43 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
           <fieldset>
             <legend>Where</legend>
             <label>Event address or location <span class="req">*</span>
-              <small>No street address? Give the community, nearest landmark, or directions.</small>
+              <small>Include the town and state so we can work out your travel fee. No street address? Give the community, nearest landmark, or directions.</small>
               <textarea id="address" required></textarea>
             </label>
-            <div class="distrow">
-              <label>How far from Jemez Pueblo? <span class="req">*</span>
-                <select id="zone" required></select>
-              </label>
-              <button type="button" class="btn line" id="findmiles">Figure it out from my address</button>
-            </div>
+            <button type="button" class="btn line" id="findmiles">Calculate my travel fee</button>
             <p class="msg" id="milesmsg"></p>
+            <p class="hint" style="margin:6px 0 0">Travel is based on the round-trip distance from Jemez Pueblo. <a href="#fees">See the travel fee ranges</a>. Your final quote confirms the exact amount.</p>
           </fieldset>
 
           <fieldset>
             <legend>Your info</legend>
             <div class="two">
               <label>Full name <span class="req">*</span><input id="name" autocomplete="name" required></label>
-              <label>Phone number <span class="req">*</span><input id="phone" type="tel" autocomplete="tel" required></label>
+              <label>Phone number <span class="req">*</span><small>We only use it the way you choose below.</small><input id="phone" type="tel" autocomplete="tel" required></label>
             </div>
             <label>Email address <span class="req">*</span><input id="email" type="email" autocomplete="email" required></label>
             <div>
-              <span style="font-weight:600">Where did you contact Rez Bounce Co? <span class="req">*</span></span>
+              <span style="font-weight:600">How should we reach you? <span class="req">*</span></span>
               <div class="choices" style="margin-top:8px">
-                <label class="chip"><input type="radio" name="via" value="Facebook Messenger" checked> Facebook Messenger</label>
+                <label class="chip"><input type="radio" name="via" value="Text" checked> Text message</label>
+                <label class="chip"><input type="radio" name="via" value="Email"> Email</label>
+                <label class="chip"><input type="radio" name="via" value="Facebook Messenger"> Facebook Messenger</label>
                 <label class="chip"><input type="radio" name="via" value="Instagram Messenger"> Instagram Messenger</label>
-                <label class="chip"><input type="radio" name="via" value="Other"> Other</label>
               </div>
             </div>
-            <label>Facebook name or Instagram username
-              <small>So we can find your conversation and send your quote.</small>
+            <label id="socialbox" style="display:none">Your Facebook name or Instagram username <span class="req">*</span>
+              <small>So we can find you and send your quote.</small>
               <input id="social">
             </label>
+            <div>
+              <span style="font-weight:600">How did you hear about us?</span>
+              <div class="choices" style="margin-top:8px">
+                <label class="chip"><input type="radio" name="heard" value="Facebook"> Facebook</label>
+                <label class="chip"><input type="radio" name="heard" value="Instagram"> Instagram</label>
+                <label class="chip"><input type="radio" name="heard" value="Word of mouth"> Word of mouth</label>
+                <label class="chip"><input type="radio" name="heard" value="Other"> Other</label>
+              </div>
+            </div>
             <label>Anything we should know, or any questions?<textarea id="notes"></textarea></label>
           </fieldset>
 
@@ -378,7 +389,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
           <tr data-generator><td>Generator, if you have no outlet</td><td data-fee="generator"></td></tr>
           <tr><td>Travel &amp; delivery (round trip)</td><td>By distance, below</td></tr>
         </table>
-        <details>
+        <details open>
           <summary>Travel fee by distance from Jemez Pueblo</summary>
           <table class="zones" id="ztable" style="margin-top:8px"></table>
         </details>
@@ -405,7 +416,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <div class="wrap">
     <div>
       <h2>Got a date? <b>Let's bounce.</b></h2>
-      <p>Get your quote in a couple of minutes, or message Rez Bounce Co on Facebook or Instagram.</p>
+      <p>Get your quote in a couple of minutes, or text or call us at (505) 933-5502.</p>
     </div>
     <a class="btn" href="#book">Get a quote</a>
   </div>
@@ -414,7 +425,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 <footer class="band" style="padding-block:24px">
   <div class="wrap">
     <span><b>Rez Bounce Co</b> · Bounce house &amp; mechanical bull rentals · Jemez Pueblo, NM</span>
-    <span>Questions? Message us on Facebook or Instagram.</span>
+    <span>Questions? <a href="sms:+15059335502">Text</a> or <a href="tel:+15059335502">call (505) 933-5502</a>.</span>
   </div>
 </footer>
 
@@ -444,7 +455,7 @@ const DEFAULTS = {
     {name:"Horse Jumper", type:"Bounce house", minHours:4, price:150, extraHour:25, units:1, allDay:null},
     {name:"Mechanical Bull", type:"Mechanical bull", minHours:3, price:325, extraHour:50, firstExtra:100, units:1, allDay:null}
   ],
-  fees: {operator:30, setupBounce:25, setupBull:50, setupPackage:50, generator:50, packageTwoJumpers:25, packageJumperBull:50, packageTwoJumpersBull:75, base:"Jemez Pueblo", allDayHours:8},
+  fees: {operator:30, setupBounce:0, setupBull:50, setupPackage:50, generator:50, packageTwoJumpers:25, packageJumperBull:50, packageTwoJumpersBull:75, base:"Jemez Pueblo", allDayHours:8},
   travel: [[0,5,"Jemez area (0-5 miles)",0],[5.01,15,"5-15 miles",40],[15.01,30,"16-30 miles",60],[30.01,45,"31-45 miles",80],[45.01,60,"46-60 miles",100],[60.01,75,"61-75 miles",120],[75.01,90,"76-90 miles",135],[90.01,105,"91-105 miles",150],[105.01,120,"106-120 miles",175],[120.01,135,"121-135 miles",200],[135.01,150,"136-150 miles",250],[150.01,null,"150+ miles",300]].map(([from,to,label,fee])=>({from,to,label,fee})),
   booked: []
 };
@@ -455,7 +466,7 @@ const INFO = {
   "Mechanical Bull": {img:"bull.jpg", text:"Ride it on a padded inflatable ring. Operator included at an hourly rate; waivers required.", alt:"Mechanical bull inside a green inflatable ring with log-style posts"}
 };
 
-let D = DEFAULTS, live = false, milesExact = null, milesSource = "";
+let D = DEFAULTS, live = false, milesExact = null, milesSource = "", distState = "";
 const $ = id => document.getElementById(id);
 if (!SHOW_GENERATOR) document.querySelectorAll("[data-generator]").forEach(el => { el.style.display = "none"; });
 const money = n => "$" + (Math.round(n * 100) / 100).toLocaleString("en-US", {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
@@ -519,14 +530,6 @@ function renderItems() {
   $("itemmsg").textContent = lost.length ? lost.join(" and ") + (lost.length > 1 ? " are" : " is") + " already booked on " + prettyDate(date) + ". Try another date or rental." : "";
 }
 
-function renderZones() {
-  const cur = $("zone").value;
-  $("zone").innerHTML = `<option value="">Choose a distance</option>` +
-    D.travel.map((z, k) => `<option value="${k}">${esc(z.label)}</option>`).join("") +
-    `<option value="unsure">Not sure (we'll figure it out)</option>`;
-  if (cur) $("zone").value = cur;
-}
-
 function renderFeeTables() {
   $("ptable").innerHTML = D.rentals.map(r => `<tr><td>${esc(r.name)} (${r.minHours} hrs)<br><span class="hint">${r.allDay != null ? money(r.allDay) + " all day (" + allDayHrs() + " hrs) · " : ""}+${extraText(r)}</span></td><td>${money(r.price)}</td></tr>`).join("");
   document.querySelectorAll("[data-fee]").forEach(el => el.textContent = money(D.fees[el.dataset.fee] || 0));
@@ -580,10 +583,9 @@ function estimate() {
     else add(`Bull operator (${hrs} hrs × ${money(D.fees.operator)})`, hrs * D.fees.operator);
   }
   if (chosen.length) {
-    const z = $("zone").value;
-    if (z === "" ) lines.push({label:"Travel: choose a distance", amt:null, muted:true});
-    else if (z === "unsure") lines.push({label:"Travel: added after review", amt:null, muted:true});
-    else add("Travel: " + D.travel[+z].label, D.travel[+z].fee);
+    if (milesExact != null) { const zi = zoneForMiles(milesExact); add("Travel: " + D.travel[zi].label, D.travel[zi].fee); }
+    else if (distState === "failed" || !live) lines.push({label:"Travel: added in your final quote", amt:null, muted:true});
+    else lines.push({label:"Travel: enter your address to calculate", amt:null, muted:true});
     if (SHOW_GENERATOR && document.querySelector("input[name=gen]:checked").value === "Yes") add("Generator", D.fees.generator);
   }
 
@@ -636,24 +638,27 @@ function drawCal() {
 }
 
 /* ===== Distance from address ===== */
-async function findMiles() {
+async function findMiles(auto) {
   const a = $("address").value.trim();
   const msg = $("milesmsg");
   msg.className = "msg";
-  if (!a) { msg.className = "msg bad"; msg.textContent = "Type your address or location above first."; return; }
-  if (!live) { msg.className = "msg bad"; msg.textContent = "This works once the booking system is connected. For now, pick the closest distance."; return; }
+  if (!a) { if (!auto) { msg.className = "msg bad"; msg.textContent = "Type your address or location above first."; } return; }
+  if (!live) { msg.className = "msg"; msg.textContent = "We'll work out your travel fee and include it in your final quote."; return; }
   msg.textContent = "Looking it up…";
   try {
     const r = await (await fetch(API_URL + "?action=distance&to=" + encodeURIComponent(a))).json();
     if (!r.ok) throw 0;
     milesExact = r.miles; milesSource = "Google Maps from address";
-    $("zone").value = String(zoneForMiles(r.miles));
+    distState = "ok";
+    const zi = zoneForMiles(r.miles);
     msg.className = "msg ok";
-    msg.textContent = `About ${r.miles} miles from Jemez Pueblo (to ${r.found}). We picked the matching distance for you. If that's the wrong place, choose the distance yourself.`;
+    msg.textContent = `About ${r.miles} miles from Jemez Pueblo (to ${r.found}). Travel fee: ${D.travel[zi].fee ? money(D.travel[zi].fee) : "free"} (${D.travel[zi].label}). Wrong place? Add the town and state and try again.`;
     estimate();
   } catch (e) {
-    msg.className = "msg bad";
-    msg.textContent = "We couldn't find that on the map. That's common for rural addresses. Please pick the closest distance yourself.";
+    distState = "failed"; milesExact = null; milesSource = "";
+    msg.className = "msg";
+    msg.textContent = "We couldn't find that on the map, which is common for rural spots. No problem: we'll work out your travel fee and include it in your final quote.";
+    estimate();
   }
 }
 
@@ -662,13 +667,15 @@ async function send(ev) {
   ev.preventDefault();
   const fm = $("formmsg"); fm.textContent = "";
   const items = [...document.querySelectorAll("#items input:checked")].map(x => x.value);
-  const need = [["date","event date"],["start","start time"],["end","end time"],["eventType","event type"],["address","event location"],["zone","distance"],["name","name"],["phone","phone number"],["email","email"]];
+  const need = [["date","event date"],["start","start time"],["end","end time"],["eventType","event type"],["address","event location"],["name","name"],["phone","phone number"],["email","email"]];
   const miss = need.filter(([id]) => !$(id).value.trim()).map(([,l]) => l);
   if (!items.length) miss.unshift("at least one rental");
   if (miss.length) { fm.textContent = "Please fill in: " + miss.join(", ") + "."; return; }
   if ($("date").value < todayStr) { fm.textContent = "The event date is in the past."; return; }
   if (hours() <= 0) { fm.textContent = "The end time needs to be after the start time."; return; }
   if (!/^\S+@\S+\.\S+$/.test($("email").value.trim())) { fm.textContent = "Please check your email address."; return; }
+  const via = document.querySelector("input[name=via]:checked").value;
+  if (/Messenger/.test(via) && !$("social").value.trim()) { fm.textContent = "Please add your Facebook name or Instagram username so we can reach you there."; return; }
   if (!$("terms").checked) { fm.textContent = "Please read and agree to the rental terms."; return; }
   const hasBull = items.some(n => /bull/i.test(n));
   const noOperator = hasBull && document.querySelector("input[name=op]:checked").value === "none";
@@ -677,15 +684,16 @@ async function send(ev) {
     fm.innerHTML = `Online requests aren't switched on yet. Please send your request with our <a href="${BACKUP_FORM}" target="_blank" rel="noopener">booking form</a> for now. Your estimate above is ${money(estimate())}.`;
     return;
   }
-  const z = $("zone").value;
-  const miles = z === "unsure" ? "" : (milesExact != null && zoneForMiles(milesExact) === +z ? milesExact : (D.travel[+z].to ?? D.travel[+z].from));
+  if (milesExact == null && distState !== "failed" && $("address").value.trim()) await findMiles(true);   // work out the distance before sending
+  const miles = milesExact != null ? milesExact : "";
+  const heard = (document.querySelector("input[name=heard]:checked") || {}).value || "";
   const data = {
     date: $("date").value, start: $("start").value, end: $("end").value, eventType: $("eventType").value,
     items, generator: SHOW_GENERATOR ? document.querySelector("input[name=gen]:checked").value : "No",
-    address: $("address").value.trim(), miles, milesSource: z === "unsure" ? "customer not sure" : (milesSource && milesExact != null && zoneForMiles(milesExact) === +z ? milesSource : "customer picked " + D.travel[+z].label),
+    address: $("address").value.trim(), miles, milesSource: milesExact != null ? milesSource : "not calculated, work out the travel fee manually",
     name: $("name").value.trim(), phone: $("phone").value.trim(), email: $("email").value.trim(),
-    contactVia: document.querySelector("input[name=via]:checked").value, social: $("social").value.trim(),
-    notes: ["[TERMS AGREED " + new Date().toISOString().slice(0,10) + "]", hasBull ? (noOperator ? "[BULL: CUSTOMER-OPERATED. Agreed to full responsibility and liability for all riders and any damage to the bull]" : "[BULL: OPERATOR. Agreed to pay the operator fee]") : "", $("notes").value.trim()].filter(String).join(" "), terms: true, estimate: estimate()
+    contactVia: via, social: /Messenger/.test(via) ? $("social").value.trim() : "",
+    notes: ["[TERMS AGREED " + new Date().toISOString().slice(0,10) + "]", heard ? "[HEARD ABOUT: " + heard + "]" : "", hasBull ? (noOperator ? "[BULL: CUSTOMER-OPERATED. Agreed to full responsibility and liability for all riders and any damage to the bull]" : "[BULL: OPERATOR. Agreed to pay the operator fee]") : "", $("notes").value.trim()].filter(String).join(" "), terms: true, estimate: estimate()
   };
   const b = $("send"); b.disabled = true; b.textContent = "Sending…";
   try {
@@ -695,7 +703,7 @@ async function send(ev) {
       res.taken.forEach(n => D.booked.push({date: data.date, item: n}));
       refresh();
       fm.textContent = res.taken.join(" and ") + " just got booked for that date. Please pick another date or rental.";
-    } else fm.textContent = "Something went wrong sending your request. Please try again, or message us on Facebook or Instagram.";
+    } else fm.textContent = "Something went wrong sending your request. Please try again, or text or call us at (505) 933-5502.";
   } catch (e) {
     fm.innerHTML = `We couldn't send your request. Please try again, or use our <a href="${BACKUP_FORM}" target="_blank" rel="noopener">backup booking form</a>.`;
   } finally { b.disabled = false; b.textContent = "Send my request"; }
@@ -706,7 +714,7 @@ function done(d) {
   $("f").insertAdjacentHTML("beforebegin", `<div class="done">
     <h3>Request sent!</h3>
     <p>Thanks, ${esc(d.name.split(" ")[0])}. We got your request for <b>${esc(d.items.join(", "))}</b> on <b>${prettyDate(d.date)}</b>, ${t12(d.start)} to ${t12(d.end)}.</p>
-    <p>Your estimate: <b>${money(d.estimate)}</b>. This isn't a confirmed booking yet. We'll check availability and send your final quote${d.social ? " on " + esc(d.contactVia.replace(" Messenger","")) : ""}.</p>
+    <p>Your estimate: <b>${money(d.estimate)}</b>. This isn't a confirmed booking yet. We'll check availability and send your final quote ${({"Text":"by text","Email":"by email","Facebook Messenger":"on Facebook","Instagram Messenger":"on Instagram"})[d.contactVia] || ""}.</p>
     <button class="btn line" type="button" onclick="location.reload()">Start another request</button>
   </div>`);
   $("book").scrollIntoView();
@@ -737,13 +745,15 @@ $("prevM").onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMont
 $("nextM").onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); drawCal(); };
 $("date").min = todayStr;
 $("date").addEventListener("change", refresh);
-["start","end","zone","eventType"].forEach(id => $(id).addEventListener("change", estimate));
-$("address").addEventListener("input", () => { milesExact = null; milesSource = ""; });
+["start","end","eventType"].forEach(id => $(id).addEventListener("change", estimate));
+$("address").addEventListener("input", () => { milesExact = null; milesSource = ""; distState = ""; $("milesmsg").textContent = ""; estimate(); });
+$("address").addEventListener("change", () => { if (live && $("address").value.trim().length >= 5) findMiles(true); });
+document.querySelectorAll("input[name=via]").forEach(r => r.addEventListener("change", () => { $("socialbox").style.display = /Messenger/.test(document.querySelector("input[name=via]:checked").value) ? "" : "none"; }));
 $("f").addEventListener("change", e => { if (e.target.matches("#items input, input[name=gen], input[name=op]")) estimate(); });
-$("findmiles").onclick = findMiles;
+$("findmiles").onclick = () => findMiles(false);
 $("f").addEventListener("submit", send);
 
-function renderAll() { renderCards(); renderZones(); renderFeeTables(); refresh(); }
+function renderAll() { renderCards(); renderFeeTables(); refresh(); }
 renderAll();
 
 async function load() {
